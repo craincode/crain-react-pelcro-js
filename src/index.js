@@ -1,11 +1,12 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { Main } from "./Main";
 import "./index.css";
 import "./i18n";
 
-const root = document.createElement("div");
-root.id = "root";
-document.body.appendChild(root);
+const rootElement = document.createElement("div");
+rootElement.id = "root";
+document.body.appendChild(rootElement);
 
-ReactDOM.render(<Main />, root);
+const root = createRoot(rootElement);
+root.render(<Main />);

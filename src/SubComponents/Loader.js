@@ -1,17 +1,24 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-export const Loader = (props) => (
-  <div className={`pelcro-loader-wrapper ${props.className}`}>
+export const Loader = ({
+  height = 50,
+  width = 35,
+  color = "#32aea1",
+  label = "Loading data..",
+  radius = 9,
+  className
+}) => (
+  <div className={`pelcro-loader-wrapper ${className}`}>
     <svg
-      width={props.width}
-      height={props.height}
+      width={width}
+      height={height}
       viewBox="0 0 120 30"
       xmlns="http://www.w3.org/2000/svg"
       fill="currentColor"
-      aria-label={props.label}
+      aria-label={label}
     >
-      <circle cx="15" cy="15" r={props.radius + 6}>
+      <circle cx="15" cy="15" r={radius + 6}>
         <animate
           attributeName="r"
           from="15"
@@ -36,7 +43,7 @@ export const Loader = (props) => (
       <circle
         cx="60"
         cy="15"
-        r={props.radius}
+        r={radius}
         attributeName="fillOpacity"
         from="1"
         to="0.3"
@@ -62,7 +69,7 @@ export const Loader = (props) => (
           repeatCount="indefinite"
         />
       </circle>
-      <circle cx="105" cy="15" r={props.radius + 6}>
+      <circle cx="105" cy="15" r={radius + 6}>
         <animate
           attributeName="r"
           from="15"
@@ -94,12 +101,4 @@ Loader.propTypes = {
   color: PropTypes.string,
   label: PropTypes.string,
   radius: PropTypes.number
-};
-
-Loader.defaultProps = {
-  height: 50,
-  width: 35,
-  color: "#32aea1",
-  label: "Loading data..",
-  radius: 9
 };

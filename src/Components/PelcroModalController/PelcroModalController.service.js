@@ -1,5 +1,5 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { usePelcro } from "../../hooks/usePelcro";
 import {
   getStableViewID,
@@ -317,14 +317,18 @@ export const dispatchModalDisplayEvents = (modalName) => {
 
 const { whenSiteReady, whenEcommerceLoaded } = usePelcro.getStore();
 
+const shopRootMap = new Map();
+
 export const renderShopView = (shopComponent) => {
   whenEcommerceLoaded(() => {
     const shopElement = document.getElementById("pelcro-shop");
 
     if (shopElement) {
-      ReactDOM.render(
-        <div className="pelcro-root">{shopComponent}</div>,
-        shopElement
+      if (!shopRootMap.has(shopElement)) {
+        shopRootMap.set(shopElement, createRoot(shopElement));
+      }
+      shopRootMap.get(shopElement).render(
+        <div className="pelcro-root">{shopComponent}</div>
       );
     }
   });

@@ -1,5 +1,5 @@
 import del from "rollup-plugin-delete";
-import resolve from "rollup-plugin-node-resolve";
+import resolve from "@rollup/plugin-node-resolve";
 import commonjs from "@rollup/plugin-commonjs";
 import external from "rollup-plugin-peer-deps-external";
 import visualizer from "rollup-plugin-visualizer";
@@ -40,19 +40,7 @@ export default [
         runtimeHelpers: true
       }),
       commonjs({
-        include: "node_modules/**",
-        // left-hand side can be an absolute path, a path
-        // relative to the current directory, or the name
-        // of a module in node_modules
-        namedExports: {
-          "node_modules/react-is/index.js": [
-            "isElement",
-            "isValidElementType",
-            "ForwardRef",
-            "typeOf"
-          ],
-          "node_modules/@stripe/stripe-js/pure.js": ["loadStripe"]
-        }
+        include: "node_modules/**"
       }),
       del({ targets: ["dist/*"] }),
       json(),

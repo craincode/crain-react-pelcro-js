@@ -1,6 +1,5 @@
-import createHook from "zustand";
-import createStore from "zustand/vanilla";
-import { mountStoreDevtool } from "simple-zustand-devtools";
+import { useStore } from "zustand/react";
+import { createStore } from "zustand/vanilla";
 import { persist } from "zustand/middleware";
 import { PelcroActions } from "./pelcroActions";
 import { PelcroCallbacks } from "./pelcroCallbacks";
@@ -62,33 +61,43 @@ const createPelcroStore = () =>
           ...eventCallbacks
         };
       },
-      { name: "pelcro-store", whitelist: ["cartItems"] }
+      {
+        name: "pelcro-store",
+        partialize: (state) => ({ cartItems: state.cartItems })
+      }
     )
   );
 
-const createPelcroHook = (store) => {
-  // initiate hook with zustand creator
-  const pelcroHook = createHook(store);
-
-  /**
-   * Override internal implementation inside pelcro store
-   * @param {function(storeSetter, storeGetter): object} fn
-   */
-  pelcroHook.override = (fn) => {
-    const partialState = fn(store.setState, store.getState);
-
-    usePelcro.setState(partialState);
-  };
-
-  pelcroHook.getStore = pelcroHook.getState;
-
-  return pelcroHook;
-};
-
 const pelcroStore = createPelcroStore();
-export const usePelcro = createPelcroHook(pelcroStore);
+
+/**
+ * React hook for accessing the Pelcro store.
+ * Can be called with an optional selector: usePelcro(state => state.view)
+ */
+export const usePelcro = (selector) =>
+  useStore(pelcroStore, selector);
+
+// Expose vanilla store methods on the hook for non-React usage
+usePelcro.getState = () => pelcroStore.getState();
+usePelcro.setState = (partial) => pelcroStore.setState(partial);
+usePelcro.subscribe = (listener) => pelcroStore.subscribe(listener);
+usePelcro.getStore = () => pelcroStore.getState();
+
+/**
+ * Override internal implementation inside pelcro store
+ * @param {function(storeSetter, storeGetter): object} fn
+ */
+usePelcro.override = (fn) => {
+  const partialState = fn(pelcroStore.setState, pelcroStore.getState);
+  pelcroStore.setState(partialState);
+};
 
 /* istanbul ignore next */
 if (process.env.NODE_ENV === "development") {
-  mountStoreDevtool("Pelcro Store", usePelcro);
+  try {
+    const { mountStoreDevtool } = require("simple-zustand-devtools");
+    mountStoreDevtool("Pelcro Store", pelcroStore);
+  } catch {
+    // devtools not available
+  }
 }
